@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Create an account — EcoCircuit{% endblock %}
+{% block content %}
+<section class="login-page signup-page"><div class="login-card">
+  <div class="login-intro"><div class="eyebrow"><span class="eyebrow-dot"></span> Join the circular journey</div><h1>A better next<br><span>step starts here.</span></h1><p>Create your account in a few quick steps. You can add your other details after signing in.</p><div class="login-illustration" aria-hidden="true"><div class="login-orbit"></div><div class="login-device login-device-phone"><i></i></div><div class="login-device login-device-laptop"><span>↻</span></div><div class="login-leaf">✳</div></div><a class="login-back" href="{% url 'home' %}">← Back to home</a></div>
+  <div class="login-form-wrap signup-form-wrap"><div class="login-form-heading"><span class="login-form-icon" aria-hidden="true">✳</span><div><h2>Create account</h2><p>Customers and collectors are welcome.</p></div></div>
+    {% if form.non_field_errors %}<div class="form-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <form method="post" class="login-form signup-form">{% csrf_token %}
+      {% for field in form %}<div class="form-field{% if field.name == 'service_postcodes' %} collector-only{% endif %}"{% if field.name == 'service_postcodes' %} id="service-postcodes-field"{% endif %}>
+        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.name == 'service_postcodes' %}<span class="optional-label">Required for collectors</span>{% endif %}</label>
+        {{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </div>{% endfor %}
+      <button class="button button-dark login-submit" type="submit">Create my account <span aria-hidden="true">↗</span></button>
+    </form><p class="login-help">Already have an account? <a href="{% url 'login' %}">Log in</a>.</p>
+  </div>
+</div></section>
+{% endblock %}

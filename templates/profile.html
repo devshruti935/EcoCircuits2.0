@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Edit profile — EcoCircuit{% endblock %}
+{% block content %}
+<section class="dashboard-page"><div class="dashboard-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> One-time setup</div><h1>Complete your profile</h1><p>Add the details needed to request or collect e-waste.</p></div></div>
+  <div class="dashboard-panel profile-panel"><form method="post" class="login-form">{% csrf_token %}{% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}<button class="button button-dark" type="submit">Save profile <span aria-hidden="true">↗</span></button></form></div>
+</section>
+{% endblock %}

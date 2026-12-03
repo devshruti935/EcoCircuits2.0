@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Your pickups — EcoCircuit{% endblock %}
+{% block content %}
+<section class="dashboard-page"><div class="dashboard-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> Customer space</div><h1>Hello, {{ user.first_name }}.</h1><p>Request a collection and follow it through to completion.</p></div><a class="button button-dark" href="{% url 'create_request' %}">Request a pickup <span aria-hidden="true">↗</span></a></div>
+  <div class="dashboard-panel"><div class="panel-heading"><div><h2>Your pickup requests</h2><p>Updates appear here as your request moves forward.</p></div><a class="text-link" href="{% url 'edit_profile' %}">Edit profile</a></div>
+    {% if requests %}<div class="request-list">{% for item in requests %}<article class="request-row"><div class="request-main"><span class="request-id">Request #{{ item.id }}</span><h3>{{ item.get_waste_type_display }}</h3><p>{{ item.quantity }} item{{ item.quantity|pluralize }} · about {{ item.estimated_weight_kg }} kg · {{ item.postcode }}</p></div><div class="request-meta"><span class="status-pill status-{{ item.status }}">{{ item.get_status_display }}</span><small>{{ item.preferred_datetime|date:"M j, Y · g:i A" }}</small>{% if item.collector %}<small>Collector: {{ item.collector.username }}</small>{% endif %}</div></article>{% endfor %}</div>
+    {% else %}<div class="empty-state"><span class="empty-icon">↗</span><h3>No pickups yet</h3><p>When you’re ready, add a few details and collectors nearby can claim your request.</p><a href="{% url 'create_request' %}" class="text-link">Create your first request →</a></div>{% endif %}
+  </div>
+</section>
+{% endblock %}

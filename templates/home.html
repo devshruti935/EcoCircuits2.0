@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}EcoCircuit — E-waste, handled thoughtfully{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="eyebrow-dot"></span> A smarter way to let go</div>
+    <h1>Old tech.<br><span>A better</span> next life.</h1>
+    <p class="hero-description">Your unused electronics still have value. We make it simple to get them collected and sent toward responsible recycling.</p>
+    <div class="hero-actions">
+      <a class="button button-dark" href="#how-it-works">See how it works <span aria-hidden="true">↗</span></a>
+      <span class="pickup-note"><span class="note-icon" aria-hidden="true">↗</span> Convenient collection, thoughtful recycling</span>
+    </div>
+    <div class="hero-proof">
+      <div class="proof-avatars" aria-hidden="true"><span>R</span><span>A</span><span>M</span><span>+</span></div>
+      <p><strong>Small steps, real impact.</strong><br>Better habits start at home.</p>
+    </div>
+  </div>
+  <div class="hero-art" aria-label="Illustration of electronics being recycled">
+    <div class="art-sun"></div>
+    <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+    <div class="art-leaf leaf-one">✳</div><div class="art-leaf leaf-two">✳</div>
+    <div class="art-spark spark-one">✦</div><div class="art-spark spark-two">✦</div>
+    <div class="device device-phone"><span></span><i></i></div>
+    <div class="device device-tablet"><span></span><i></i></div>
+    <div class="device device-laptop"><div class="laptop-screen"><span>♻</span></div><div class="laptop-base"></div></div>
+    <div class="art-caption"><span class="caption-icon">↻</span><span><strong>Keep good things in motion</strong><small>Repair · Reuse · Recycle</small></span></div>
+  </div>
+</section>
+
+<section class="ticker" aria-label="Our approach">
+  <span>Less waste</span><b>✳</b><span>More purpose</span><b>✳</b><span>Better futures</span><b>✳</b><span>Less waste</span>
+</section>
+
+<section class="steps-section" id="how-it-works">
+  <div class="section-heading">
+    <div><div class="eyebrow"><span class="eyebrow-dot"></span> Simple by design</div><h2>Good for your space.<br><span>Better for the planet.</span></h2></div>
+    <p>Responsible e-waste disposal shouldn't feel complicated. Here's how we make the next step easier.</p>
+  </div>
+  <div class="steps-grid">
+    <article class="step-card"><span class="step-number">01</span><div class="step-icon icon-box" aria-hidden="true">▱</div><h3>Gather your old tech</h3><p>Bring together electronics you'd like to pass on, from cables to computers.</p></article>
+    <article class="step-card"><span class="step-number">02</span><div class="step-icon icon-route" aria-hidden="true">↗</div><h3>Arrange a collection</h3><p>Choose a convenient time and share a few details about what you have.</p></article>
+    <article class="step-card"><span class="step-number">03</span><div class="step-icon icon-leaf" aria-hidden="true">✳</div><h3>Make room for better</h3><p>Your items can be assessed for reuse, recovery, or responsible recycling.</p></article>
+  </div>
+</section>
+
+<section class="collect-section" id="what-we-collect">
+  <div class="collect-copy"><div class="eyebrow eyebrow-light"><span class="eyebrow-dot"></span> Make a fresh start</div><h2>Ready to clear<br>some space?</h2><p>Phones, laptops, small appliances, tangled cables — if it plugs in or powers up, it may have a responsible next step.</p><a class="button button-light" href="#how-it-works">Explore the process <span aria-hidden="true">↗</span></a></div>
+  <div class="collect-art" aria-hidden="true"><div class="collect-ring"></div><span class="collect-symbol symbol-phone">▯</span><span class="collect-symbol symbol-plug">⌁</span><span class="collect-symbol symbol-screen">▱</span><span class="collect-symbol symbol-leaf">✳</span><span class="collect-label">Give it<br>another loop <b>↗</b></span></div>
+</section>
+{% endblock %}
