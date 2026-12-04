@@ -1,7 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Edit profile — EcoCircuit{% endblock %}
+{% load static %}
+{% block title %}Edit profile — EcoCircuits{% endblock %}
 {% block content %}
-<section class="dashboard-page"><div class="dashboard-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> One-time setup</div><h1>Complete your profile</h1><p>Add the details needed to request or collect e-waste.</p></div></div>
-  <div class="dashboard-panel profile-panel"><form method="post" class="login-form">{% csrf_token %}{% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}<button class="button button-dark" type="submit">Save profile <span aria-hidden="true">↗</span></button></form></div>
+<section class="dashboard-page"><div class="dashboard-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> Account</div><h1>Profile</h1><p>Keep your phone number, full address, and pincode up to date.</p></div><a class="button button-outline" href="{% url 'dashboard' %}">Back to dashboard</a></div>
+  <div class="dashboard-panel profile-panel"><form method="post" class="login-form">{% csrf_token %}{% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.name == 'address' %}<div id="address-suggestions" class="address-suggestions"></div><small class="field-help">As you type, your search is sent to Photon to find address suggestions. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></small>{% endif %}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}<button class="button button-dark" type="submit">Save profile <span aria-hidden="true">↗</span></button></form></div>
 </section>
 {% endblock %}
+{% block scripts %}<script src="{% static 'ecocircuit/address.js' %}?v=3" defer></script>{% endblock %}

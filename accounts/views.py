@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.db.models import Sum
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from .forms import ProfileForm, SignupForm
@@ -40,8 +41,11 @@ def dashboard(request):
             claimed = PickupRequest.objects.filter(collector=request.user).select_related("customer")
             return render(request, "collector_dashboard.html", {"open_requests": open_requests, "claimed_requests": claimed})
         return render(request, "collector_dashboard.html", {"open_requests": [], "claimed_requests": [], "pending_approval": True})
-    requests = PickupRequest.objects.filter(customer=request.user).order_by("-created_at")
-    return render(request, "customer_dashboard.html", {"requests": requests})
+    requests = PickupRequest.objects.filter(customer=request.user).prefetch_related("checkpoints").order_by("-created_at")
+    from pickups.models import RewardEntry
+    reward_points = RewardEntry.objects.filter(customer=request.user).aggregate(total=Sum("points"))["total"] or 0
+    has_active_pickup = requests.filter(status__in=(PickupRequest.Status.CLAIMED, PickupRequest.Status.PICKED_UP, PickupRequest.Status.AT_FACILITY, PickupRequest.Status.RECYCLING)).exists()
+    return render(request, "customer_dashboard.html", {"requests": requests, "reward_points": reward_points, "has_active_pickup": has_active_pickup})
 
 
 @login_required
@@ -58,6 +62,7 @@ def edit_profile(request):
 @user_passes_test(lambda user: user.is_staff and user.role == User.Role.ADMIN)
 def staff_dashboard(request):
     from pickups.models import PickupRequest
+    from pickups.models import RewardEntry
     context = {
         "pending_collectors": User.objects.filter(role=User.Role.COLLECTOR, is_approved=False).order_by("date_joined"),
         "open_requests": PickupRequest.objects.filter(status=PickupRequest.Status.OPEN).select_related("customer"),
@@ -65,6 +70,7 @@ def staff_dashboard(request):
         "customer_count": User.objects.filter(role=User.Role.CUSTOMER).count(),
         "collector_count": User.objects.filter(role=User.Role.COLLECTOR).count(),
         "request_count": PickupRequest.objects.count(),
+        "points_awarded": RewardEntry.objects.aggregate(total=Sum("points"))["total"] or 0,
         "refreshed_at": timezone.now(),
     }
     return render(request, "staff_dashboard.html", context)

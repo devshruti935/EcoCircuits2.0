@@ -3,7 +3,9 @@ from django.contrib.auth import password_validation
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
 from django.utils.text import slugify
+import re
 from .models import User
+from .locations import INDIAN_STATES
 
 
 def styled_fields(form):
@@ -62,10 +64,16 @@ class SignupForm(forms.Form):
 
 
 class ProfileForm(forms.ModelForm):
+    city = forms.CharField(label="City", widget=forms.TextInput(attrs={"placeholder": "Enter your city"}))
+    state = forms.ChoiceField(label="State / union territory", choices=(('', 'Choose state or union territory'), *INDIAN_STATES))
+
     class Meta:
         model = User
-        fields = ("phone", "address", "postcode", "service_postcodes")
-        widgets = {"address": forms.Textarea(attrs={"rows": 2})}
+        fields = ("phone", "address", "city", "state", "postcode", "service_postcodes")
+        widgets = {"address": forms.Textarea(attrs={
+            "rows": 5,
+            "placeholder": "House or flat, street, area/locality, landmark, city, and state",
+        })}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -75,6 +83,18 @@ class ProfileForm(forms.ModelForm):
         else:
             for field in ("phone", "address", "postcode"):
                 self.fields[field].required = True
+            for field in ("city", "state"):
+                self.fields[field].required = True
+            self.fields["address"].help_text = "Type an address and choose a map suggestion, or enter it manually. Include house or flat, street, and locality."
+        self.fields["phone"].widget.attrs.update({
+            "type": "tel", "inputmode": "numeric", "maxlength": "10",
+            "minlength": "10", "pattern": "[0-9]{10}", "placeholder": "10-digit phone number",
+        })
+        if "postcode" in self.fields:
+            self.fields["postcode"].widget.attrs.update({
+                "inputmode": "numeric", "maxlength": "6", "minlength": "6",
+                "pattern": "[0-9]{6}", "placeholder": "6-digit pincode",
+            })
         if self.instance.role != User.Role.COLLECTOR and self.instance.role != User.Role.ADMIN:
             self.fields.pop("service_postcodes")
         elif self.instance.role == User.Role.COLLECTOR:
@@ -83,11 +103,23 @@ class ProfileForm(forms.ModelForm):
         styled_fields(self)
 
     def clean_postcode(self):
-        return self.cleaned_data.get("postcode", "").strip().upper().replace(" ", "")
+        postcode = self.cleaned_data.get("postcode", "").strip()
+        if postcode and not re.fullmatch(r"[0-9]{6}", postcode):
+            raise forms.ValidationError("Enter a 6-digit pincode.")
+        return postcode
+
+    def clean_phone(self):
+        phone = self.cleaned_data.get("phone", "").strip()
+        if phone and not re.fullmatch(r"[0-9]{10}", phone):
+            raise forms.ValidationError("Enter a 10-digit phone number.")
+        return phone
 
     def clean_service_postcodes(self):
         values = self.cleaned_data.get("service_postcodes", "").split(",")
-        return ", ".join(dict.fromkeys(value.strip().upper().replace(" ", "") for value in values if value.strip()))
+        codes = list(dict.fromkeys(value.strip().replace(" ", "") for value in values if value.strip()))
+        if any(not re.fullmatch(r"[0-9]{6}", code) for code in codes):
+            raise forms.ValidationError("Enter each service area as a 6-digit pincode, separated by commas.")
+        return ", ".join(codes)
 
 
 class EmailOrUsernameAuthenticationForm(AuthenticationForm):

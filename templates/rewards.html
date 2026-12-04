@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Your rewards — EcoCircuits{% endblock %}
+{% block content %}
+<section class="dashboard-page"><div class="dashboard-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> Small steps, real impact</div><h1>Rewards</h1><p>Every completed pickup adds points to your EcoCircuits account.</p></div><a class="button button-outline" href="{% url 'create_request' %}">Request a pickup</a></div>
+  <div class="reward-balance"><span class="reward-icon" aria-hidden="true">✳</span><span><small>Available points</small><strong>{{ total_points }}</strong></span><span class="reward-rule">10 points for each completed pickup</span></div>
+  <div class="dashboard-panel"><div class="panel-heading"><div><h2>Points history</h2><p>Points are added once a collector marks a pickup complete.</p></div></div>
+    {% if entries %}<div class="request-list">{% for entry in entries %}<article class="request-row"><div class="request-main"><span class="request-id">Pickup #{{ entry.pickup_id }} · {{ entry.created_at|date:"M j, Y · g:i A" }}</span><h3>{{ entry.pickup.get_waste_type_display }}</h3><p>{{ entry.pickup.quantity }} item{{ entry.pickup.quantity|pluralize }} · {{ entry.pickup.estimated_weight_kg }} kg</p></div><strong class="points-earned">+{{ entry.points }} points</strong></article>{% endfor %}</div>{% else %}<div class="empty-state"><span class="empty-icon">✳</span><h3>Your points will show up here</h3><p>Once a collector completes your first pickup, you’ll receive 10 reward points.</p><a class="text-link" href="{% url 'create_request' %}">Request a pickup →</a></div>{% endif %}
+  </div>
+</section>
+{% endblock %}

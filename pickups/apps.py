@@ -4,3 +4,6 @@ from django.apps import AppConfig
 class PickupsConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "pickups"
+
+    def ready(self):
+        from . import signals  # noqa: F401

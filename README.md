@@ -1,6 +1,6 @@
-# EcoCircuit
+# EcoCircuits
 
-EcoCircuit is a full-stack electronics pickup site. The branded pages are the public frontend; Django handles accounts, permissions, pickup requests, and the private admin area. SQLite is used for local development. PostgreSQL can be configured for a hosted deployment.
+EcoCircuits is a full-stack electronics pickup site. The branded pages are the public frontend; Django handles accounts, permissions, pickup requests, and the private admin area. SQLite is used for local development. PostgreSQL can be configured for a hosted deployment.
 
 ## Start locally on Windows
 
@@ -12,6 +12,8 @@ Double-click `run_local.bat`. It prepares the database, opens the site at http:/
 - Collectors can sign in immediately. An admin must approve their profile before they can claim pickup requests.
 - Customers create pickup requests with e-waste type, quantity, estimated weight, pickup postcode, and preferred time.
 - Approved collectors see open requests for the postcodes they serve and can claim them. A claimed request is removed from the open list.
+- Customers earn 10 reward points once a collector marks a pickup complete. Their balance and point history appear under Rewards.
+- Pickup progress is recorded as dated checkpoints: request received, collector assigned, picked up, at local facility, recycling in progress, and completed. Customers see the timeline on their dashboard. Reward points are awarded when the request reaches completed.
 - Admins review users and requests in the private staff area. The dashboard refreshes every 20 seconds.
 
 To create the first administrator, run `python manage.py createsuperuser` from this folder using the project's Python environment. It asks for a username, email, phone number, and password; an address is not required. Public signup cannot create an admin account.
