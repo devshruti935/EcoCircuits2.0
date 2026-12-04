@@ -4,7 +4,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
 from django.utils.text import slugify
 import re
-from .models import User
+from .models import SavedAddress, User
 from .locations import INDIAN_STATES
 
 
@@ -56,11 +56,28 @@ class SignupForm(forms.Form):
         user.email = self.cleaned_data["email"]
         user.role = self.cleaned_data["role"]
         user.is_approved = False
+        user.is_active = False
         user.is_staff = user.is_superuser = False
         user.set_password(self.cleaned_data["password1"])
         if commit:
             user.save()
         return user
+
+
+class EmailOTPForm(forms.Form):
+    code = forms.RegexField(
+        regex=r"^[0-9]{6}$",
+        label="6-digit verification code",
+        error_messages={"invalid": "Enter the 6-digit code from your email."},
+        widget=forms.TextInput(attrs={
+            "autocomplete": "one-time-code", "inputmode": "numeric", "maxlength": "6",
+            "pattern": "[0-9]{6}", "placeholder": "Enter your 6-digit code",
+        }),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        styled_fields(self)
 
 
 class ProfileForm(forms.ModelForm):
@@ -120,6 +137,33 @@ class ProfileForm(forms.ModelForm):
         if any(not re.fullmatch(r"[0-9]{6}", code) for code in codes):
             raise forms.ValidationError("Enter each service area as a 6-digit pincode, separated by commas.")
         return ", ".join(codes)
+
+
+class SavedAddressForm(forms.ModelForm):
+    class Meta:
+        model = SavedAddress
+        fields = ("label", "address", "city", "state", "postcode")
+        widgets = {"address": forms.Textarea(attrs={
+            "rows": 4,
+            "placeholder": "House or flat, street, area/locality, and landmark",
+        })}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["label"].widget.attrs["placeholder"] = "e.g. Home, Work"
+        self.fields["city"].widget = forms.TextInput(attrs={"placeholder": "Enter your city", "class": "form-control"})
+        self.fields["state"].choices = (('', 'Choose state or union territory'), *INDIAN_STATES)
+        self.fields["postcode"].widget.attrs.update({
+            "inputmode": "numeric", "maxlength": "6", "minlength": "6",
+            "pattern": "[0-9]{6}", "placeholder": "6-digit pincode",
+        })
+        styled_fields(self)
+
+    def clean_postcode(self):
+        postcode = self.cleaned_data["postcode"].strip()
+        if not re.fullmatch(r"[0-9]{6}", postcode):
+            raise forms.ValidationError("Enter a 6-digit pincode.")
+        return postcode
 
 
 class EmailOrUsernameAuthenticationForm(AuthenticationForm):

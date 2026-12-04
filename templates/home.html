@@ -7,7 +7,12 @@
     <h1>Old tech.<br><span>A better</span> next life.</h1>
     <p class="hero-description">Your unused electronics still have value. We make it simple to get them collected and sent toward responsible recycling.</p>
     <div class="hero-actions">
-      <a class="button button-dark" href="#how-it-works">See how it works <span aria-hidden="true">↗</span></a>
+      {% if user.is_authenticated %}
+        <a class="button button-dark" href="{% url 'dashboard' %}">Go to my dashboard <span aria-hidden="true">↗</span></a>
+      {% else %}
+        <a class="button button-dark" href="{% url 'signup' %}">Get started <span aria-hidden="true">↗</span></a>
+        <a class="button button-outline" href="#how-it-works">See how it works</a>
+      {% endif %}
       <span class="pickup-note"><span class="note-icon" aria-hidden="true">↗</span> Convenient collection, thoughtful recycling</span>
     </div>
     <div class="hero-proof">
@@ -43,8 +48,50 @@
   </div>
 </section>
 
+<section class="audience-section" id="who-its-for">
+  <div class="section-heading">
+    <div><div class="eyebrow"><span class="eyebrow-dot"></span> Two sides, one loop</div><h2>Clearing out<br><span>or collecting.</span></h2></div>
+    <p>EcoCircuits connects people who have e-waste with collectors who serve their area.</p>
+  </div>
+  <div class="audience-grid">
+    <article class="audience-card">
+      <span class="audience-tag">For customers</span>
+      <h3>Hand it over without the hassle</h3>
+      <ul>
+        <li>Request a pickup and describe what you have</li>
+        <li>Follow it step by step until it is completed</li>
+        <li>Earn 10 reward points for every completed pickup</li>
+      </ul>
+      {% if user.is_authenticated %}<a class="button button-dark" href="{% url 'dashboard' %}">Go to my dashboard <span aria-hidden="true">↗</span></a>{% else %}<a class="button button-dark" href="{% url 'signup' %}">Sign up as a customer <span aria-hidden="true">↗</span></a>{% endif %}
+    </article>
+    <article class="audience-card">
+      <span class="audience-tag">For collectors</span>
+      <h3>Find pickups where you work</h3>
+      <ul>
+        <li>See open requests in the postcodes you serve</li>
+        <li>Claim a pickup and update its progress through to completion</li>
+        <li>Keep customers informed at every stage</li>
+      </ul>
+      <p class="audience-note">An admin approves collectors before they can claim pickups.</p>
+      {% if user.is_authenticated %}<a class="button button-outline" href="{% url 'dashboard' %}">Go to my dashboard <span aria-hidden="true">↗</span></a>{% else %}<a class="button button-outline" href="{% url 'signup' %}">Sign up as a collector <span aria-hidden="true">↗</span></a>{% endif %}
+    </article>
+  </div>
+</section>
+
+<section class="awareness-section" id="awareness">
+  <div class="section-heading">
+    <div><div class="eyebrow"><span class="eyebrow-dot"></span> Awareness</div><h2>Give old electronics<br><span>a thoughtful next step.</span></h2></div>
+    <p>Small choices can keep useful devices in circulation and help e-waste reach the right place.</p>
+  </div>
+  <div class="awareness-grid">
+    <article class="awareness-card"><span class="awareness-number">01</span><h3>Reuse before recycling</h3><p>A working device may still be useful to someone else. Consider repair, reuse, or donation when it is safe to do so.</p></article>
+    <article class="awareness-card"><span class="awareness-number">02</span><h3>Keep e-waste separate</h3><p>Old electronics contain materials that need careful handling. Keep them out of regular household waste.</p></article>
+    <article class="awareness-card"><span class="awareness-number">03</span><h3>Choose responsible collection</h3><p>Use a collection route that can take electronics to an appropriate reuse or recycling facility.</p></article>
+  </div>
+</section>
+
 <section class="collect-section" id="what-we-collect">
-  <div class="collect-copy"><div class="eyebrow eyebrow-light"><span class="eyebrow-dot"></span> Make a fresh start</div><h2>Ready to clear<br>some space?</h2><p>Phones, laptops, small appliances, tangled cables — if it plugs in or powers up, it may have a responsible next step.</p><a class="button button-light" href="#how-it-works">Explore the process <span aria-hidden="true">↗</span></a></div>
+  <div class="collect-copy"><div class="eyebrow eyebrow-light"><span class="eyebrow-dot"></span> Make a fresh start</div><h2>Ready to clear<br>some space?</h2><p>Phones, laptops, small appliances, tangled cables — if it plugs in or powers up, it may have a responsible next step.</p><ul class="collect-list" aria-label="Examples of what we collect"><li>Phones</li><li>Laptops</li><li>Small appliances</li><li>Cables</li></ul>{% if user.is_authenticated %}<a class="button button-light" href="{% url 'dashboard' %}">Go to my dashboard <span aria-hidden="true">↗</span></a>{% else %}<a class="button button-light" href="{% url 'signup' %}">Request a pickup <span aria-hidden="true">↗</span></a>{% endif %}</div>
   <div class="collect-art" aria-hidden="true"><div class="collect-ring"></div><span class="collect-symbol symbol-phone">▯</span><span class="collect-symbol symbol-plug">⌁</span><span class="collect-symbol symbol-screen">▱</span><span class="collect-symbol symbol-leaf">✳</span><span class="collect-label">Give it<br>another loop <b>↗</b></span></div>
 </section>
 {% endblock %}

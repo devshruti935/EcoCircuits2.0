@@ -68,3 +68,38 @@ class User(AbstractUser):
             codes = self.service_postcode_list()
             return details_present and bool(codes) and all(re.fullmatch(r"[0-9]{6}", code) for code in codes)
         return details_present
+
+
+class SavedAddress(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="saved_addresses")
+    label = models.CharField(max_length=80, default="Other address")
+    address = models.TextField("full address")
+    city = models.CharField(max_length=100)
+    state = models.CharField(max_length=100, choices=INDIAN_STATES)
+    postcode = models.CharField(
+        "pincode", max_length=6,
+        validators=[RegexValidator(r"\A[0-9]{6}\Z", "Enter a 6-digit pincode.")],
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("label", "id")
+
+    def __str__(self):
+        return f"{self.label} — {self.city}"
+
+
+class EmailOTP(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="email_otp")
+    code_hash = models.CharField(max_length=128)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    last_sent_at = models.DateTimeField(null=True, blank=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    verified_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+
+    def __str__(self):
+        return f"Email verification for {self.user.email}"

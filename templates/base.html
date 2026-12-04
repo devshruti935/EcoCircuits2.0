@@ -8,27 +8,42 @@
   <title>{% block title %}EcoCircuits{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'ecocircuit/site.css' %}?v=11">
+  <link rel="stylesheet" href="{% static 'ecocircuit/site.css' %}?v=20">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="{% url 'home' %}" aria-label="EcoCircuits home"><span class="brand-mark" aria-hidden="true">e</span><span>Eco<span class="brand-light">Circuits</span></span></a>
     <nav class="main-nav" aria-label="Main navigation">
-      <a href="{% url 'home' %}#how-it-works">How it works</a><a href="{% url 'home' %}#what-we-collect">What we collect</a>
+      <a href="{% url 'home' %}#how-it-works">How it works</a>
+      <a href="{% url 'home' %}#awareness">Awareness</a>
       {% if user.is_authenticated %}
-        <a class="nav-login" href="{% url 'dashboard' %}">My dashboard</a>
-        <a class="nav-login" href="{% url 'edit_profile' %}">Profile</a>
-        {% if user.role == 'customer' %}<a class="nav-login nav-rewards" href="{% url 'customer_rewards' %}">Rewards</a>{% endif %}
-        {% if user.role == 'admin' and user.is_staff %}<a class="nav-login" href="{% url 'staff_dashboard' %}">Admin</a>{% endif %}
-        <form class="nav-logout-form" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-login" type="submit">Sign out <span aria-hidden="true">↗</span></button></form>
-      {% else %}
-        <a class="nav-login nav-signup" href="{% url 'signup' %}">Sign up</a><a class="nav-login" href="{% url 'login' %}">Log in <span aria-hidden="true">↗</span></a>
+        <a class="nav-login" href="{% url 'dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>My dashboard</a>
+        {% if user.role == 'customer' %}<a class="nav-login nav-rewards" href="{% url 'customer_rewards' %}"{% if request.resolver_match.url_name == 'customer_rewards' %} aria-current="page"{% endif %}>Rewards</a>{% endif %}
+        {% if user.role == 'admin' and user.is_staff %}<a class="nav-login" href="{% url 'staff_dashboard' %}"{% if request.resolver_match.url_name == 'staff_dashboard' %} aria-current="page"{% endif %}>Admin</a>{% endif %}
       {% endif %}
+      <a class="mobile-top-action" href="{% url 'home' %}#support">Contact Us</a>
+      {% if user.is_authenticated %}<form class="nav-logout-form mobile-top-action" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-login" type="submit">Sign out</button></form>{% else %}<a class="nav-login nav-signup mobile-top-action" href="{% url 'signup' %}">Sign up</a><a class="nav-login mobile-top-action" href="{% url 'login' %}">Log in</a>{% endif %}
+      {% if user.is_authenticated %}<a class="profile-avatar-link mobile-top-action" href="{% url 'edit_profile' %}" aria-label="Profile" title="Profile"{% if request.resolver_match.url_name == 'edit_profile' %} aria-current="page"{% endif %}><span class="profile-avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</span></a>{% endif %}
     </nav>
   </header>
+  {% if request.resolver_match.url_name != 'home' %}<div class="page-back-home"><a href="{% url 'home' %}"><span aria-hidden="true">←</span> Back</a></div>{% endif %}
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="{% url 'home' %}"><span aria-hidden="true">⌂</span>Home</a>
+    <a href="{% url 'home' %}#awareness"><span aria-hidden="true">✳</span>Awareness</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'dashboard' %}"><span aria-hidden="true">▦</span>Dashboard</a>
+      {% if user.role == 'customer' %}<a href="{% url 'customer_rewards' %}"><span aria-hidden="true">✳</span>Rewards</a>{% endif %}
+      <a href="{% url 'edit_profile' %}"><span aria-hidden="true">◉</span>Profile</a>
+      {% if user.role == 'admin' and user.is_staff %}<a href="{% url 'staff_dashboard' %}"><span aria-hidden="true">⚙</span>Admin</a>{% endif %}
+    {% else %}
+      <a href="{% url 'home' %}#how-it-works"><span aria-hidden="true">↗</span>How it works</a>
+      <a href="{% url 'home' %}#support"><span aria-hidden="true">✉</span>Contact</a>
+    {% endif %}
+  </nav>
   {% if messages %}<div class="flash-messages" role="status">{% for message in messages %}<p class="{{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
-  <main>{% block content %}{% endblock %}</main>
-  <footer class="site-footer"><a class="brand brand-footer" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true">e</span><span>Eco<span class="brand-light">Circuits</span></span></a><p>Give old electronics a better next step.</p><span class="footer-note">A cleaner loop starts here.</span></footer>
+  <main id="main">{% block content %}{% endblock %}</main>
+  <footer class="site-footer"><div class="footer-brand-block"><a class="brand brand-footer" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true">e</span><span>Eco<span class="brand-light">Circuits</span></span></a><p>Give old electronics a better next step.</p></div><nav class="footer-links" aria-label="Footer navigation"><a href="{% url 'home' %}#how-it-works">How it works</a><a href="{% url 'home' %}#what-we-collect">What we collect</a>{% if user.is_authenticated %}<a href="{% url 'dashboard' %}">Dashboard</a><a href="{% url 'edit_profile' %}">Profile</a>{% else %}<a href="{% url 'login' %}">Log in</a><a href="{% url 'signup' %}">Sign up</a>{% endif %}</nav><div class="footer-support" id="support"><h2>Support</h2><a href="tel:9874563210">9874563210</a><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=Ecocircuits%40gmail.com" target="_blank" rel="noopener">Ecocircuits@gmail.com</a></div><span class="footer-note">© {% now "Y" %} EcoCircuits · A cleaner loop starts here.</span></footer>
   {% block scripts %}{% endblock %}
 </body>
 </html>

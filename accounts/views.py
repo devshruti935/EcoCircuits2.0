@@ -1,11 +1,16 @@
+import secrets
+from datetime import timedelta
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
+from django.contrib.auth.hashers import check_password, make_password
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.core.mail import send_mail
 from django.db.models import Sum
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from .forms import ProfileForm, SignupForm
-from .models import User
+from .forms import EmailOTPForm, ProfileForm, SavedAddressForm, SignupForm
+from .models import EmailOTP, SavedAddress, User
 
 
 def home(request):
@@ -18,10 +23,96 @@ def signup(request):
     form = SignupForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
-        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
-        messages.success(request, "Your account is ready. Add your contact and address details to continue.")
-        return redirect("edit_profile")
+        request.session["pending_email_otp_user_id"] = user.pk
+        try:
+            issue_email_otp(user)
+            messages.success(request, "We sent a 6-digit verification code to your email address.")
+        except Exception:
+            messages.error(request, "Your account was created, but we could not send the code. You can retry from the verification page.")
+        return redirect("verify_email")
     return render(request, "signup.html", {"form": form})
+
+
+def issue_email_otp(user):
+    now = timezone.now()
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    challenge, _ = EmailOTP.objects.get_or_create(
+        user=user,
+        defaults={"code_hash": "", "expires_at": now},
+    )
+    challenge.code_hash = make_password(code)
+    challenge.expires_at = now + timedelta(minutes=10)
+    challenge.attempts = 0
+    challenge.last_sent_at = None
+    challenge.verified_at = None
+    challenge.save()
+    send_mail(
+        "Your EcoCircuits verification code",
+        f"Your EcoCircuits verification code is {code}. It expires in 10 minutes. If you did not request this, you can ignore this email.",
+        settings.DEFAULT_FROM_EMAIL,
+        [user.email],
+    )
+    challenge.last_sent_at = timezone.now()
+    challenge.save(update_fields=("last_sent_at",))
+    return challenge
+
+
+def verify_email(request):
+    user_id = request.session.get("pending_email_otp_user_id")
+    user = User.objects.filter(pk=user_id, is_active=False).first() if user_id else None
+    if not user:
+        request.session.pop("pending_email_otp_user_id", None)
+        messages.info(request, "Create an account to verify your email.")
+        return redirect("signup")
+
+    challenge = getattr(user, "email_otp", None)
+    if not challenge:
+        try:
+            challenge = issue_email_otp(user)
+        except Exception:
+            challenge = None
+    form = EmailOTPForm(request.POST or None)
+    if request.method == "POST" and request.POST.get("action") == "resend":
+        now = timezone.now()
+        if challenge and challenge.last_sent_at and now - challenge.last_sent_at < timedelta(seconds=60):
+            messages.error(request, "Please wait a minute before requesting another code.")
+        else:
+            try:
+                issue_email_otp(user)
+                messages.success(request, "A new verification code has been sent.")
+            except Exception:
+                messages.error(request, "We could not send the code. Please try again shortly.")
+        return redirect("verify_email")
+
+    if request.method == "POST" and request.POST.get("action") == "verify" and form.is_valid():
+        challenge = getattr(user, "email_otp", None)
+        if not challenge:
+            messages.error(request, "Request a new code to continue.")
+        elif challenge.verified_at:
+            messages.info(request, "This email has already been verified. Please log in.")
+            return redirect("login")
+        elif timezone.now() >= challenge.expires_at:
+            messages.error(request, "That code has expired. Request a new one.")
+        elif challenge.attempts >= 5:
+            messages.error(request, "Too many incorrect attempts. Request a new code.")
+        else:
+            challenge.attempts += 1
+            if check_password(form.cleaned_data["code"], challenge.code_hash):
+                challenge.verified_at = timezone.now()
+                challenge.save(update_fields=("attempts", "verified_at"))
+                user.is_active = True
+                user.save(update_fields=("is_active",))
+                request.session.pop("pending_email_otp_user_id", None)
+                login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+                messages.success(request, "Your email is verified. Please complete your profile.")
+                return redirect("edit_profile")
+            challenge.save(update_fields=("attempts",))
+            messages.error(request, "That code is incorrect. Check it and try again.")
+    return render(request, "verify_email.html", {
+        "form": form,
+        "email": user.email,
+        "can_resend": not challenge or not challenge.last_sent_at or timezone.now() - challenge.last_sent_at >= timedelta(seconds=60),
+    })
 
 
 @login_required
@@ -50,12 +141,39 @@ def dashboard(request):
 
 @login_required
 def edit_profile(request):
-    form = ProfileForm(request.POST or None, instance=request.user)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Your profile has been updated.")
-        return redirect("dashboard")
-    return render(request, "profile.html", {"form": form})
+    editing_details = request.GET.get("edit") == "details" or not request.user.profile_complete
+    address_id = request.GET.get("address")
+    address_instance = get_object_or_404(SavedAddress, pk=address_id, user=request.user) if address_id else None
+    profile_form = ProfileForm(instance=request.user)
+    address_form = SavedAddressForm(instance=address_instance)
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "profile":
+            profile_form = ProfileForm(request.POST, instance=request.user)
+            editing_details = True
+            if profile_form.is_valid():
+                profile_form.save()
+                messages.success(request, "Your profile details have been saved.")
+                return redirect("edit_profile")
+        elif action == "saved_address":
+            address_id = request.POST.get("address_id") or None
+            address_instance = get_object_or_404(SavedAddress, pk=address_id, user=request.user) if address_id else None
+            address_form = SavedAddressForm(request.POST, instance=address_instance)
+            if address_form.is_valid():
+                saved_address = address_form.save(commit=False)
+                saved_address.user = request.user
+                saved_address.save()
+                messages.success(request, "Address saved.")
+                return redirect("edit_profile")
+    return render(request, "profile.html", {
+        "profile_form": profile_form,
+        "address_form": address_form,
+        "editing_details": editing_details,
+        "editing_address": bool(address_id) or request.GET.get("add_address") == "1" or request.POST.get("action") == "saved_address",
+        "address_id": address_id,
+        "saved_addresses": request.user.saved_addresses.all(),
+    })
 
 
 @login_required

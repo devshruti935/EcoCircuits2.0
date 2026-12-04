@@ -1,8 +1,23 @@
 from django import forms
 from django.utils import timezone
 import re
+from accounts.models import SavedAddress
 from .models import PickupRequest
 from accounts.locations import INDIAN_STATES
+
+
+class SavedAddressSelect(forms.Select):
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(name, value, label, selected, index, subindex, attrs)
+        address = getattr(value, "instance", None)
+        if address and isinstance(address, SavedAddress):
+            option["attrs"].update({
+                "data-address": address.address,
+                "data-city": address.city,
+                "data-state": address.state,
+                "data-postcode": address.postcode,
+            })
+        return option
 
 
 class PickupRequestForm(forms.ModelForm):
@@ -25,6 +40,13 @@ class PickupRequestForm(forms.ModelForm):
         customer = kwargs.pop("customer", None)
         super().__init__(*args, **kwargs)
         self.fields["preferred_datetime"].input_formats = ["%Y-%m-%dT%H:%M"]
+        self.fields["saved_address"] = forms.ModelChoiceField(
+            queryset=customer.saved_addresses.all() if customer else SavedAddress.objects.none(),
+            required=False,
+            label="Use a saved address",
+            empty_label="Use my profile address",
+            widget=SavedAddressSelect(attrs={"class": "form-control"}),
+        )
         self.fields["pickup_address"].label = "Full pickup address"
         self.fields["pickup_address"].help_text = "Type an address and choose a map suggestion, or enter it manually. Include house or flat, street, and locality."
         self.fields["city"].required = self.fields["state"].required = True

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Verify your email — EcoCircuits{% endblock %}
+{% block content %}
+<section class="login-page verify-page"><div class="login-card">
+  <div class="login-intro"><div class="eyebrow"><span class="eyebrow-dot"></span> One quick check</div><h1>Check your<br><span>inbox.</span></h1><p>We sent a 6-digit verification code to <strong>{{ email }}</strong>. It is valid for 10 minutes.</p><div class="login-illustration" aria-hidden="true"><div class="login-orbit"></div><div class="login-device login-device-phone"><i></i></div><div class="login-device login-device-laptop"><span>✉</span></div><div class="login-leaf">✳</div></div></div>
+  <div class="login-form-wrap"><div class="login-form-heading"><span class="login-form-icon" aria-hidden="true">✉</span><div><h2>Verify email</h2><p>Enter the code from your email.</p></div></div>
+    <form method="post" class="login-form">{% csrf_token %}<input type="hidden" name="action" value="verify"><div class="form-field"><label for="{{ form.code.id_for_label }}">{{ form.code.label }}</label>{{ form.code }}{% for error in form.code.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div><button class="button button-dark login-submit" type="submit">Verify email <span aria-hidden="true">↗</span></button></form>
+    <form method="post" class="otp-resend-form">{% csrf_token %}<input type="hidden" name="action" value="resend"><button class="text-link" type="submit"{% if not can_resend %} disabled{% endif %}>Send a new code{% if not can_resend %} (wait 60 seconds){% endif %}</button></form>
+    <p class="login-help">If the message is missing, check your spam folder or request another code.</p>
+  </div>
+</div></section>
+{% endblock %}

@@ -52,4 +52,20 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "home"
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+mail_host = os.environ.get("EMAIL_HOST", "smtp.gmail.com")
+mail_port = int(os.environ.get("EMAIL_PORT", "587"))
+mail_use_tls = os.environ.get("EMAIL_USE_TLS", "1") == "1"
+mail_username = os.environ.get("EMAIL_HOST_USER", "")
+mail_password = os.environ.get("EMAIL_HOST_PASSWORD", "")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", mail_username or "noreply@ecocircuits.local")
+EMAIL_MAILER_BACKEND = (
+    "django.core.mail.backends.smtp.EmailBackend" if mail_username and mail_password
+    else "django.core.mail.backends.console.EmailBackend"
+)
+MAILERS = {"default": {
+    "BACKEND": EMAIL_MAILER_BACKEND,
+    "OPTIONS": ({
+        "host": mail_host, "port": mail_port, "username": mail_username,
+        "password": mail_password, "use_tls": mail_use_tls,
+    } if EMAIL_MAILER_BACKEND.endswith("smtp.EmailBackend") else {}),
+}}

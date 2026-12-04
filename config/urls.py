@@ -2,12 +2,13 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import path
 from accounts.forms import EmailOrUsernameAuthenticationForm
-from accounts.views import approve_collector, dashboard, edit_profile, home, staff_dashboard, signup
+from accounts.views import approve_collector, dashboard, edit_profile, home, staff_dashboard, signup, verify_email
 from pickups.views import claim_request, create_request, customer_rewards, update_pickup_status
 
 urlpatterns = [
     path("", home, name="home"),
     path("signup/", signup, name="signup"),
+    path("verify-email/", verify_email, name="verify_email"),
     path("login/", auth_views.LoginView.as_view(
         template_name="login.html", authentication_form=EmailOrUsernameAuthenticationForm,
         redirect_authenticated_user=True, next_page="dashboard",

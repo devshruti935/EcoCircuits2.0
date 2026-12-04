@@ -6,6 +6,16 @@
   const suggestions = document.querySelector("#address-suggestions");
   if (!address || !city || !state || !postcode || !suggestions) return;
 
+  const savedAddressSelect = document.querySelector("#id_saved_address");
+  savedAddressSelect?.addEventListener("change", () => {
+    const option = savedAddressSelect.selectedOptions[0];
+    if (!option?.dataset.address) return;
+    address.value = option.dataset.address;
+    city.value = option.dataset.city || "";
+    state.value = option.dataset.state || "";
+    postcode.value = option.dataset.postcode || "";
+  });
+
   let timer;
   let controller;
   let results = [];

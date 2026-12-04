@@ -9,6 +9,7 @@ Double-click `run_local.bat`. It prepares the database, opens the site at http:/
 ## Roles and flow
 
 - Signup asks for name, email, password, and whether the person is a customer or collector. After signing in, they complete their contact and address profile.
+- New accounts must verify their email with a 6-digit, 10-minute code before they can sign in. By default, local development prints the email and code in the server terminal. To send real email, set `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` (an email provider app password), and `DEFAULT_FROM_EMAIL`; the app switches to SMTP when the sender credentials are present. Keep these values in environment variables and never commit them.
 - Collectors can sign in immediately. An admin must approve their profile before they can claim pickup requests.
 - Customers create pickup requests with e-waste type, quantity, estimated weight, pickup postcode, and preferred time.
 - Approved collectors see open requests for the postcodes they serve and can claim them. A claimed request is removed from the open list.

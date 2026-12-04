@@ -16,6 +16,12 @@ def create_request(request):
     form = PickupRequestForm(request.POST or None, customer=request.user)
     if request.method == "POST" and form.is_valid():
         pickup = form.save(commit=False)
+        saved_address = form.cleaned_data.get("saved_address")
+        if saved_address:
+            pickup.pickup_address = saved_address.address
+            pickup.city = saved_address.city
+            pickup.state = saved_address.state
+            pickup.postcode = saved_address.postcode
         pickup.customer = request.user
         pickup.save()
         messages.success(request, "Your pickup request is now visible to approved collectors serving that postcode.")
